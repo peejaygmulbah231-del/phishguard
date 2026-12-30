@@ -142,7 +142,7 @@ def analyze_email(email: EmailRequest):
 
     # Check urgency words
     urgency_words = ["urgent", "verify", "suspended",
-        "immediately", "action required"]
+                     "immediately", "action required"]
     for word in urgency_words:
         if word in email.subject.lower() or word in email.body.lower():
             score += 30
@@ -150,7 +150,7 @@ def analyze_email(email: EmailRequest):
 
     # Check for fake login patterns
     login_words = ["confirm your password",
-        "enter your details", "login to verify"]
+                   "enter your details", "login to verify"]
     for phrase in login_words:
         if phrase in email.body.lower():
             score += 40
@@ -182,9 +182,7 @@ Reply with only your explanation."""
 
     chat = client.chat.completions.create(
         messages=[{"role": "user", "content": prompt}],
-        model="openai/gpt-oss-120b
-
-",
+        model="openai/gpt-oss-120b",
     )
 
     explanation = chat.choices[0].message.content
