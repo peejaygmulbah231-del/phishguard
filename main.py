@@ -16,6 +16,7 @@ from datetime import datetime
 engine = create_engine("sqlite:///phishguard.db")
 Base = declarative_base()
 
+
 class Scan(Base):
     __tablename__ = "scans"
     id = Column(Integer, primary_key=True)
@@ -27,6 +28,7 @@ class Scan(Base):
     ml_confidence = Column(String)
     reasons = Column(String)
     explanation = Column(String)
+
 
 Base.metadata.create_all(engine)
 Session = sessionmaker(bind=engine)
@@ -52,18 +54,22 @@ with open('vectorizer.pkl', 'rb') as f:
     ml_vectorizer = pickle.load(f)
 print("ML model loaded successfully!")
 
+
 class EmailRequest(BaseModel):
     sender: str
     subject: str
     body: str = ""
 
+
 @app.get("/")
 def home():
     return {"status": "PhishGuard API is running", "version": "2.0 with ML"}
 
+
 @app.get("/dashboard")
 def dashboard():
     return FileResponse("dashboard.html")
+
 
 @app.get("/metrics")
 def get_metrics():
@@ -72,7 +78,8 @@ def get_metrics():
     dangerous = session.query(Scan).filter(Scan.label == "DANGEROUS").count()
     suspicious = session.query(Scan).filter(Scan.label == "SUSPICIOUS").count()
     clean = session.query(Scan).filter(Scan.label == "CLEAN").count()
-    recent = session.query(Scan).order_by(Scan.timestamp.desc()).limit(10).all()
+    recent = session.query(Scan).order_by(
+        Scan.timestamp.desc()).limit(10).all()
     session.close()
 
     return {
@@ -89,6 +96,7 @@ def get_metrics():
             } for s in recent
         ]
     }
+
 
 @app.get("/milestone")
 def get_milestone():
@@ -119,6 +127,7 @@ def get_milestone():
         "progress_percent": round((total / next_goal) * 100, 1)
     }
 
+
 @app.post("/analyze")
 def analyze_email(email: EmailRequest):
     score = 0
@@ -132,14 +141,16 @@ def analyze_email(email: EmailRequest):
             reasons.append("sender domain looks suspicious")
 
     # Check urgency words
-    urgency_words = ["urgent", "verify", "suspended", "immediately", "action required"]
+    urgency_words = ["urgent", "verify", "suspended",
+        "immediately", "action required"]
     for word in urgency_words:
         if word in email.subject.lower() or word in email.body.lower():
             score += 30
             reasons.append(f"urgency word detected: '{word}'")
 
     # Check for fake login patterns
-    login_words = ["confirm your password", "enter your details", "login to verify"]
+    login_words = ["confirm your password",
+        "enter your details", "login to verify"]
     for phrase in login_words:
         if phrase in email.body.lower():
             score += 40
@@ -171,7 +182,9 @@ Reply with only your explanation."""
 
     chat = client.chat.completions.create(
         messages=[{"role": "user", "content": prompt}],
-        model="llama-3.3-70b-versatile",
+        model="openai/gpt-oss-120b
+
+",
     )
 
     explanation = chat.choices[0].message.content
